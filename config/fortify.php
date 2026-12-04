@@ -144,7 +144,7 @@ return [
     */
 
     'features' => [
-        Features::registration(),
+        // Features::registration(), // desativado: cadastro feito por usuário logado em /signup (UserController)
         Features::resetPasswords(),
         Features::emailVerification(),
         /* Features::updateProfileInformation(),

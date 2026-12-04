@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Fortify\CreateNewUser;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class UserController extends Controller
 {
@@ -19,34 +21,31 @@ class UserController extends Controller
 
     public function create()
     {
-        return view('users.create');
+        return view('pages.auth.signup', ['title' => 'Cadastrar Usuário']);
     }
 
-    public function store(Request $request)
+    public function store(Request $request, CreateNewUser $createNewUser)
+    {
+        $usuario = $createNewUser->create($request->only('name', 'email', 'password', 'password_confirmation'));
+
+        return redirect()->route('signup')->with('success', "Usuário {$usuario->name} criado com sucesso!");
+    }
+
+    public function update(Request $request, User $usuario)
     {
         $validatedData = $request->validate([
-            // Adicione regras de validação conforme o modelo
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'email', 'max:255', Rule::unique(User::class)->ignore($usuario->id)],
         ]);
 
-        $this->user->create($validatedData);
+        $usuario->update($validatedData);
 
-        return redirect()->route('users.index')->with('success', 'Usuário criado com sucesso!');
+        return redirect()->route('usuarios.index')->with('success', 'Usuário atualizado com sucesso!');
     }
 
-    public function update(Request $request, User $user)
+    public function destroy(User $usuario)
     {
-        $validatedData = $request->validate([
-            // Adicione regras de validação conforme o modelo
-        ]);
-
-        $user->update($validatedData);
-
-        return redirect()->route('users.index')->with('success', 'Usuário atualizado com sucesso!');
-    }
-
-    public function destroy(User $user)
-    {
-        $user->delete();
-        return redirect()->route('users.index')->with('success', 'Usuário removido com sucesso!');
+        $usuario->delete();
+        return redirect()->route('usuarios.index')->with('success', 'Usuário removido com sucesso!');
     }
 }
